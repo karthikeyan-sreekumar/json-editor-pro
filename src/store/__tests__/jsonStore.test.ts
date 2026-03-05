@@ -74,8 +74,21 @@ describe('jsonStore', () => {
     setRawJson(JSON.stringify(data));
     const state = useJsonStore.getState();
     expect(state.filters).toHaveProperty('status');
-    // id has 100 unique values (>50), so should NOT be a filter
-    expect(state.filters).not.toHaveProperty('id');
+    expect(state.filters).toHaveProperty('id');
+  });
+
+  it('should extract filters for all primitive fields including single-value', () => {
+    const data = [
+      { hasLoops: true, hasRework: false, caseCount: 31 },
+      { hasLoops: false, hasRework: false, caseCount: 3 },
+    ];
+    const { setRawJson } = useJsonStore.getState();
+    setRawJson(JSON.stringify(data));
+    const state = useJsonStore.getState();
+    expect(state.filters).toHaveProperty('hasLoops');
+    expect(state.filters).toHaveProperty('hasRework');
+    expect(state.filters).toHaveProperty('caseCount');
+    expect(state.filters.caseCount.values).toEqual(['3', '31']);
   });
 });
 

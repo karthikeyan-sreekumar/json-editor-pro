@@ -43,8 +43,13 @@ function extractFilters(data: unknown): Record<string, FilterOption> {
 
   const filters: Record<string, FilterOption> = {};
   for (const [field, valuesSet] of Object.entries(fieldValues)) {
-    const values = Array.from(valuesSet).sort();
-    if (values.length > 1 && values.length <= 50) {
+    const values = Array.from(valuesSet).sort((a, b) => {
+      const numA = Number(a);
+      const numB = Number(b);
+      if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
+      return a.localeCompare(b);
+    });
+    if (values.length >= 1) {
       filters[field] = { field, values };
     }
   }

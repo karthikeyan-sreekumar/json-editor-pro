@@ -49,6 +49,34 @@ describe('jsonStore', () => {
     formatJson();
     expect(useJsonStore.getState().rawJson).toBe('{\n  "a": 1,\n  "b": 2\n}');
   });
+
+  it('should handle empty string input', () => {
+    const { setRawJson } = useJsonStore.getState();
+    setRawJson('');
+    const state = useJsonStore.getState();
+    expect(state.parsedJson).toBeNull();
+    expect(state.error).toBeNull();
+  });
+
+  it('should handle deeply nested JSON', () => {
+    const deep = { a: { b: { c: { d: { e: 'deep' } } } } };
+    const { setRawJson } = useJsonStore.getState();
+    setRawJson(JSON.stringify(deep));
+    expect(useJsonStore.getState().parsedJson).toEqual(deep);
+  });
+
+  it('should handle large arrays for filter extraction', () => {
+    const data = Array.from({ length: 100 }, (_, i) => ({
+      id: i,
+      status: i % 2 === 0 ? 'even' : 'odd',
+    }));
+    const { setRawJson } = useJsonStore.getState();
+    setRawJson(JSON.stringify(data));
+    const state = useJsonStore.getState();
+    expect(state.filters).toHaveProperty('status');
+    // id has 100 unique values (>50), so should NOT be a filter
+    expect(state.filters).not.toHaveProperty('id');
+  });
 });
 
 describe('extractFilters', () => {

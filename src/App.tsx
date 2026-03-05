@@ -12,6 +12,14 @@ function App() {
       {/* Header */}
       <header className="flex items-center justify-between px-4 py-3 border-b border-gray-800 bg-gray-900 shrink-0">
         <h1 className="text-lg font-bold tracking-tight">JSON Editor Pro</h1>
+        {useJsonStore((s) => s.rawJson) && (
+          <button
+            onClick={() => useJsonStore.getState().setRawJson('')}
+            className="text-sm text-gray-400 hover:text-gray-200 transition-colors"
+          >
+            Clear
+          </button>
+        )}
       </header>
 
       {/* Tabs */}

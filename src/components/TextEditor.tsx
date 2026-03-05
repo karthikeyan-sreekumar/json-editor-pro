@@ -77,12 +77,20 @@ export function TextEditor() {
         </div>
         <div className="flex gap-2">
           {parsedJson !== null && (
-            <button
-              onClick={formatJson}
-              className="px-3 py-1 text-sm bg-gray-800 hover:bg-gray-700 text-gray-200 rounded transition-colors"
-            >
-              Format
-            </button>
+            <>
+              <button
+                onClick={formatJson}
+                className="px-3 py-1 text-sm bg-gray-800 hover:bg-gray-700 text-gray-200 rounded transition-colors"
+              >
+                Format
+              </button>
+              <button
+                onClick={() => navigator.clipboard.writeText(rawJson)}
+                className="px-3 py-1 text-sm bg-gray-800 hover:bg-gray-700 text-gray-200 rounded transition-colors"
+              >
+                Copy
+              </button>
+            </>
           )}
         </div>
       </div>

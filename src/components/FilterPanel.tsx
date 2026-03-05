@@ -23,7 +23,7 @@ export function FilterPanel() {
       </div>
       <div className="flex flex-wrap gap-3">
         {filterEntries.map(([field, option]) => (
-          <div key={field} className="flex flex-col gap-1">
+          <div key={field} className="flex flex-col gap-1 w-full sm:w-auto">
             <label htmlFor={`filter-${field}`} className="text-xs text-gray-400 capitalize">
               {field}
             </label>
@@ -31,7 +31,7 @@ export function FilterPanel() {
               id={`filter-${field}`}
               value={filterSelections[field] || ''}
               onChange={(e) => setFilterSelection(field, e.target.value)}
-              className="bg-gray-800 border border-gray-700 text-gray-200 text-sm rounded px-3 py-1.5 focus:outline-none focus:border-blue-500 min-w-[140px]"
+              className="bg-gray-800 border border-gray-700 text-gray-200 text-sm rounded px-3 py-1.5 focus:outline-none focus:border-blue-500 w-full sm:min-w-[140px] sm:w-auto"
             >
               <option value="">All</option>
               {option.values.map((val) => (

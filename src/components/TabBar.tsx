@@ -16,7 +16,7 @@ export function TabBar() {
           role="tab"
           aria-selected={activeTab === tab.id}
           onClick={() => setActiveTab(tab.id)}
-          className={`px-6 py-3 text-sm font-medium transition-colors ${
+          className={`px-6 py-3 text-sm font-medium transition-colors min-h-[44px] ${
             activeTab === tab.id
               ? 'text-blue-400 border-b-2 border-blue-400 bg-gray-900'
               : 'text-gray-400 hover:text-gray-200'

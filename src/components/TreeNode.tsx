@@ -23,7 +23,7 @@ function renderPrimitive(value: unknown): string {
 
 export function TreeNode({ keyName, value, depth, defaultExpanded = true }: TreeNodeProps) {
   const [expanded, setExpanded] = useState(defaultExpanded);
-  const indent = depth * 20;
+  const indent = depth * 16;
 
   const isObject = typeof value === 'object' && value !== null;
   const isArray = Array.isArray(value);
@@ -79,7 +79,7 @@ export function TreeNode({ keyName, value, depth, defaultExpanded = true }: Tree
               defaultExpanded={depth < 1}
             />
           ))}
-          <div className="text-gray-500 py-0.5" style={{ paddingLeft: indent + 20 }}>
+          <div className="text-gray-500 py-0.5" style={{ paddingLeft: indent + 16 }}>
             {bracketClose}
           </div>
         </>

@@ -1,23 +1,32 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { EditorView, keymap, placeholder } from '@codemirror/view';
 import { EditorState } from '@codemirror/state';
 import { json } from '@codemirror/lang-json';
 import { oneDark } from '@codemirror/theme-one-dark';
 import { basicSetup } from 'codemirror';
 import { defaultKeymap } from '@codemirror/commands';
-import { useJsonStore } from '../store/jsonStore';
+import { useJsonStore, applyFilters } from '../store/jsonStore';
 
 export function TextEditor() {
   const editorRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
-  const { rawJson, error, parsedJson, setRawJson, formatJson } = useJsonStore();
+  const isFilteredRef = useRef(false);
+  const { rawJson, error, parsedJson, filterSelections, setRawJson, formatJson } = useJsonStore();
+
+  const hasActiveFilters = Object.values(filterSelections).some((v) => v !== '');
+
+  const displayJson = useMemo(() => {
+    if (!hasActiveFilters || parsedJson === null) return rawJson;
+    const filtered = applyFilters(parsedJson, filterSelections);
+    return JSON.stringify(filtered, null, 2);
+  }, [rawJson, parsedJson, filterSelections, hasActiveFilters]);
 
   useEffect(() => {
     if (!editorRef.current) return;
 
     try {
       const state = EditorState.create({
-        doc: rawJson,
+        doc: displayJson,
         extensions: [
           basicSetup,
           json(),
@@ -25,7 +34,7 @@ export function TextEditor() {
           keymap.of(defaultKeymap),
           placeholder('Paste your JSON here...'),
           EditorView.updateListener.of((update) => {
-            if (update.docChanged) {
+            if (update.docChanged && !isFilteredRef.current) {
               setRawJson(update.state.doc.toString());
             }
           }),
@@ -47,17 +56,19 @@ export function TextEditor() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Sync external state changes (e.g., format) back to CodeMirror
+  // Sync display content to CodeMirror
   useEffect(() => {
     const view = viewRef.current;
     if (!view) return;
     const currentDoc = view.state.doc.toString();
-    if (currentDoc !== rawJson) {
+    if (currentDoc !== displayJson) {
+      isFilteredRef.current = hasActiveFilters;
       view.dispatch({
-        changes: { from: 0, to: currentDoc.length, insert: rawJson },
+        changes: { from: 0, to: currentDoc.length, insert: displayJson },
       });
+      isFilteredRef.current = false;
     }
-  }, [rawJson]);
+  }, [displayJson, hasActiveFilters]);
 
   const hasContent = rawJson.trim().length > 0;
 
@@ -74,6 +85,9 @@ export function TextEditor() {
           {hasContent && !error && parsedJson !== null && (
             <span className="text-green-400 text-sm">Valid JSON</span>
           )}
+          {hasActiveFilters && (
+            <span className="text-blue-400 text-sm ml-1">(filtered)</span>
+          )}
         </div>
         <div className="flex gap-2">
           {parsedJson !== null && (
@@ -85,7 +99,7 @@ export function TextEditor() {
                 Format
               </button>
               <button
-                onClick={() => navigator.clipboard.writeText(rawJson)}
+                onClick={() => navigator.clipboard.writeText(displayJson)}
                 className="px-3 py-1 text-sm bg-gray-800 hover:bg-gray-700 text-gray-200 rounded transition-colors"
               >
                 Copy

@@ -22,6 +22,16 @@ interface JsonStore {
   clearFilters: () => void;
 }
 
+export const EMPTY_FILTER_VALUE = '(__empty__)';
+
+function isEmpty(value: unknown): boolean {
+  return value === undefined || value === null || value === '';
+}
+
+function isPrimitive(value: unknown): boolean {
+  return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean';
+}
+
 function extractFilters(data: unknown): Record<string, FilterOption> {
   if (!Array.isArray(data) || data.length === 0) return {};
 
@@ -30,29 +40,63 @@ function extractFilters(data: unknown): Record<string, FilterOption> {
   );
   if (!allObjects) return {};
 
-  const fieldValues: Record<string, Set<string>> = {};
-
+  // Collect all keys across all objects
+  const allKeys = new Set<string>();
   for (const item of data) {
-    for (const [key, value] of Object.entries(item as Record<string, unknown>)) {
-      if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
-        if (!fieldValues[key]) fieldValues[key] = new Set();
-        fieldValues[key].add(String(value));
-      }
+    for (const key of Object.keys(item as Record<string, unknown>)) {
+      allKeys.add(key);
     }
   }
 
   const filters: Record<string, FilterOption> = {};
-  for (const [field, valuesSet] of Object.entries(fieldValues)) {
-    const values = Array.from(valuesSet).sort((a, b) => {
+
+  for (const key of allKeys) {
+    const nonEmptyValues = new Set<string>();
+    let hasEmpty = false;
+    let hasNonPrimitive = false;
+
+    for (const item of data) {
+      const obj = item as Record<string, unknown>;
+      const value = obj[key];
+
+      if (isEmpty(value)) {
+        hasEmpty = true;
+      } else if (isPrimitive(value)) {
+        nonEmptyValues.add(String(value));
+      } else {
+        // arrays, objects — not filterable
+        hasNonPrimitive = true;
+      }
+    }
+
+    // Also check items that don't have this key at all
+    for (const item of data) {
+      if (!(key in (item as Record<string, unknown>))) {
+        hasEmpty = true;
+      }
+    }
+
+    // Skip fields that are only arrays/objects (not filterable)
+    if (nonEmptyValues.size === 0 && !hasEmpty) continue;
+    // Skip fields where every item has a non-primitive value
+    if (nonEmptyValues.size === 0 && hasNonPrimitive) continue;
+
+    const values = Array.from(nonEmptyValues).sort((a, b) => {
       const numA = Number(a);
       const numB = Number(b);
       if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
       return a.localeCompare(b);
     });
+
+    if (hasEmpty) {
+      values.push(EMPTY_FILTER_VALUE);
+    }
+
     if (values.length >= 1) {
-      filters[field] = { field, values };
+      filters[key] = { field: key, values };
     }
   }
+
   return filters;
 }
 
@@ -67,8 +111,12 @@ export function applyFilters(
 
   return data.filter((item) => {
     if (typeof item !== 'object' || item === null) return true;
+    const obj = item as Record<string, unknown>;
     return activeFilters.every(([field, value]) => {
-      return String((item as Record<string, unknown>)[field]) === value;
+      if (value === EMPTY_FILTER_VALUE) {
+        return isEmpty(obj[field]) || !(field in obj);
+      }
+      return String(obj[field]) === value;
     });
   });
 }

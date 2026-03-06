@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { useJsonStore, applyFilters } from '../jsonStore';
+import { useJsonStore, applyFilters, EMPTY_FILTER_VALUE } from '../jsonStore';
 
 describe('jsonStore', () => {
   beforeEach(() => {
@@ -144,5 +144,68 @@ describe('applyFilters', () => {
     const data = [{ a: 1 }, { a: 2 }];
     expect(applyFilters(data, {})).toEqual(data);
     expect(applyFilters(data, { a: '' })).toEqual(data);
+  });
+
+  it('should filter by empty value', () => {
+    const data = [
+      { name: 'Alice', nickname: 'Ali' },
+      { name: 'Bob' },
+      { name: 'Charlie', nickname: null },
+    ];
+    const result = applyFilters(data, { nickname: EMPTY_FILTER_VALUE });
+    expect(result).toEqual([
+      { name: 'Bob' },
+      { name: 'Charlie', nickname: null },
+    ]);
+  });
+});
+
+describe('extractFilters with empty values', () => {
+  beforeEach(() => {
+    useJsonStore.setState({
+      rawJson: '',
+      parsedJson: null,
+      error: null,
+      activeTab: 'text',
+      filters: {},
+      filterSelections: {},
+    });
+  });
+
+  it('should include empty option when field is missing from some items', () => {
+    const data = [
+      { name: 'Alice', nickname: 'Ali' },
+      { name: 'Bob' },
+    ];
+    const { setRawJson } = useJsonStore.getState();
+    setRawJson(JSON.stringify(data));
+    const state = useJsonStore.getState();
+    expect(state.filters).toHaveProperty('nickname');
+    expect(state.filters.nickname.values).toContain(EMPTY_FILTER_VALUE);
+    expect(state.filters.nickname.values).toContain('Ali');
+  });
+
+  it('should include empty option when field has null values', () => {
+    const data = [
+      { status: 'active', tag: null },
+      { status: 'done', tag: 'urgent' },
+    ];
+    const { setRawJson } = useJsonStore.getState();
+    setRawJson(JSON.stringify(data));
+    const state = useJsonStore.getState();
+    expect(state.filters.tag.values).toContain(EMPTY_FILTER_VALUE);
+    expect(state.filters.tag.values).toContain('urgent');
+  });
+
+  it('should not create filter for fields that are only arrays/objects', () => {
+    const data = [
+      { name: 'A', items: [1, 2] },
+      { name: 'B', items: [3, 4] },
+    ];
+    const { setRawJson } = useJsonStore.getState();
+    setRawJson(JSON.stringify(data));
+    const state = useJsonStore.getState();
+    expect(state.filters).toHaveProperty('name');
+    expect(state.filters).not.toHaveProperty('items');
   });
 });

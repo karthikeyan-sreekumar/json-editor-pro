@@ -1,4 +1,4 @@
-import { useJsonStore } from '../store/jsonStore';
+import { useJsonStore, EMPTY_FILTER_VALUE } from '../store/jsonStore';
 
 export function FilterPanel() {
   const { filters, filterSelections, setFilterSelection, clearFilters } = useJsonStore();
@@ -36,7 +36,7 @@ export function FilterPanel() {
               <option value="">All</option>
               {option.values.map((val) => (
                 <option key={val} value={val}>
-                  {val}
+                  {val === EMPTY_FILTER_VALUE ? '(empty)' : val}
                 </option>
               ))}
             </select>

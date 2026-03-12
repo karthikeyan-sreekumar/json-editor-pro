@@ -1,0 +1,66 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(go mod:*)",
+      "Bash(go build:*)",
+      "Bash(go get:*)",
+      "Bash(go test:*)",
+      "Bash(go run:*)",
+      "Bash(go vet:*)",
+      "Bash(go list:*)",
+      "Bash(go tool cover:*)",
+      "Bash(go doc:*)",
+      "Bash(golangci-lint run:*)",
+      "Bash(git fetch:*)",
+      "Bash(git add:*)",
+      "Bash(git stash:*)",
+      "Bash(git commit:*)",
+      "Bash(sed:*)",
+      "Bash(find:*)",
+      "Bash(grep:*)",
+      "Skill(superpowers:brainstorming)",
+      "Skill(superpowers:writing-plans)",
+      "Skill(superpowers:systematic-debugging)",
+      "Skill(superpowers:executing-plans)",
+      "Skill(superpowers:finishing-a-development-branch)",
+      "Skill(superpowers:subagent-driven-development)",
+      "Bash(npm run build)",
+      "Bash(git status -u)",
+      "Bash(echo \"y\" | npx create-vite@latest . --template react-ts 2>&1)",
+      "Read(//Users/karthikeyansreekumar/Documents/personal/**)",
+      "Bash(npx create-vite@latest jsoneditorpro-tmp --template react-ts --yes)",
+      "Bash(cp -r /Users/karthikeyansreekumar/Documents/personal/jsoneditorpro-tmp/* /Users/karthikeyansreekumar/Documents/personal/jsoneditorpro/ && cp /Users/karthikeyansreekumar/Documents/personal/jsoneditorpro-tmp/.gitignore /Users/karthikeyansreekumar/Documents/personal/jsoneditorpro/ && rm -rf /Users/karthikeyansreekumar/Documents/personal/jsoneditorpro-tmp)",
+      "Bash(npm install 2>&1)",
+      "Bash(npm install -D tailwindcss @tailwindcss/vite 2>&1)",
+      "Bash(npm install zustand 2>&1 && npm install @codemirror/lang-json @codemirror/state @codemirror/view @codemirror/theme-one-dark codemirror 2>&1)",
+      "Bash(npm install -D vitest @testing-library/react @testing-library/jest-dom @testing-library/user-event jsdom 2>&1)",
+      "Bash(npm run build 2>&1)",
+      "Bash(npx vitest --version 2>&1)",
+      "Bash(npx vitest run 2>&1)",
+      "Bash(git init 2>&1)",
+      "Bash(git -C /Users/karthikeyansreekumar/Documents/personal/jsoneditorpro status)",
+      "Bash(npx vitest run src/store/__tests__/jsonStore.test.ts 2>&1)",
+      "Bash(npx vitest run src/components/__tests__/TabBar.test.tsx 2>&1)",
+      "Bash(npx vitest run src/components/__tests__/TextEditor.test.tsx 2>&1)",
+      "Bash(npx vitest run src/components/__tests__/TreeView.test.tsx 2>&1)",
+      "Bash(npx vitest run src/components/__tests__/FilterPanel.test.tsx 2>&1)",
+      "Bash(npx vitest run src/components/__tests__/App.test.tsx 2>&1)",
+      "Bash(git add -u && git commit -m \"fix: show all primitive fields as filters, sort numeric values properly\")",
+      "Bash(npx vitest run src/components/__tests__/EditableValue.test.tsx 2>&1)"
+    ],
+    "deny": [],
+    "ask": []
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "afplay /System/Library/Sounds/Glass.aiff"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -32,6 +32,7 @@ export function EditableValue({ value, onSave }: EditableValueProps) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
+  const cancelledRef = useRef(false);
 
   useEffect(() => {
     if (editing && inputRef.current) {
@@ -41,18 +42,21 @@ export function EditableValue({ value, onSave }: EditableValueProps) {
   }, [editing]);
 
   const startEditing = () => {
+    cancelledRef.current = false;
     const raw = value === null ? 'null' : typeof value === 'string' ? value : String(value);
     setDraft(raw);
     setEditing(true);
   };
 
   const save = () => {
+    if (cancelledRef.current) return;
     setEditing(false);
     const parsed = parseInput(draft);
     onSave(parsed);
   };
 
   const cancel = () => {
+    cancelledRef.current = true;
     setEditing(false);
   };
 

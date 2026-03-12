@@ -1,10 +1,13 @@
 import { useState } from 'react';
+import { EditableValue } from './EditableValue';
 
 interface TreeNodeProps {
   keyName: string | number | null;
   value: unknown;
   depth: number;
   defaultExpanded?: boolean;
+  path?: string[];
+  onValueChange?: (path: string[], newValue: unknown) => void;
 }
 
 function getValueColor(value: unknown): string {
@@ -21,7 +24,7 @@ function renderPrimitive(value: unknown): string {
   return String(value);
 }
 
-export function TreeNode({ keyName, value, depth, defaultExpanded = true }: TreeNodeProps) {
+export function TreeNode({ keyName, value, depth, defaultExpanded = true, path = [], onValueChange }: TreeNodeProps) {
   const [expanded, setExpanded] = useState(defaultExpanded);
   const indent = depth * 16;
 
@@ -43,7 +46,14 @@ export function TreeNode({ keyName, value, depth, defaultExpanded = true }: Tree
         {keyName !== null && (
           <span className="text-blue-300">&quot;{keyName}&quot;: </span>
         )}
-        <span className={getValueColor(value)}>{renderPrimitive(value)}</span>
+        {onValueChange ? (
+          <EditableValue
+            value={value}
+            onSave={(newValue) => onValueChange(path, newValue)}
+          />
+        ) : (
+          <span className={getValueColor(value)}>{renderPrimitive(value)}</span>
+        )}
       </div>
     );
   }
@@ -70,15 +80,20 @@ export function TreeNode({ keyName, value, depth, defaultExpanded = true }: Tree
       </div>
       {expanded && (
         <>
-          {entries.map(([key, val]) => (
-            <TreeNode
-              key={String(key)}
-              keyName={key}
-              value={val}
-              depth={depth + 1}
-              defaultExpanded={depth < 1}
-            />
-          ))}
+          {entries.map(([key, val]) => {
+            const childPath = [...path, typeof key === 'number' ? String(key) : `"${key}"`];
+            return (
+              <TreeNode
+                key={String(key)}
+                keyName={key}
+                value={val}
+                depth={depth + 1}
+                defaultExpanded={depth < 1}
+                path={childPath}
+                onValueChange={onValueChange}
+              />
+            );
+          })}
           <div className="text-gray-500 py-0.5" style={{ paddingLeft: indent + 16 }}>
             {bracketClose}
           </div>

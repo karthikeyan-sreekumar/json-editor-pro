@@ -2,7 +2,7 @@ import { useJsonStore, applyFilters } from '../store/jsonStore';
 import { TreeNode } from './TreeNode';
 
 export function TreeView() {
-  const { parsedJson, filterSelections } = useJsonStore();
+  const { parsedJson, filterSelections, updateValue } = useJsonStore();
 
   if (parsedJson === null) {
     return (
@@ -16,7 +16,13 @@ export function TreeView() {
 
   return (
     <div className="h-full overflow-auto p-4 font-mono text-sm">
-      <TreeNode keyName={null} value={filteredData} depth={0} defaultExpanded />
+      <TreeNode
+        keyName={null}
+        value={filteredData}
+        depth={0}
+        defaultExpanded
+        onValueChange={updateValue}
+      />
     </div>
   );
 }

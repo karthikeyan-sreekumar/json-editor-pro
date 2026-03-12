@@ -1,7 +1,8 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, lazy, Suspense } from 'react';
 import { TabBar } from './components/TabBar';
-import { TextEditor } from './components/TextEditor';
 import { TreeView } from './components/TreeView';
+
+const TextEditor = lazy(() => import('./components/TextEditor'));
 import { FilterPanel } from './components/FilterPanel';
 import { ImportBar } from './components/ImportBar';
 import { useJsonStore } from './store/jsonStore';
@@ -67,7 +68,15 @@ function App() {
 
       {/* Content */}
       <main className="flex-1 overflow-hidden">
-        {activeTab === 'text' && <TextEditor />}
+        {activeTab === 'text' && (
+          <Suspense fallback={
+            <div className="flex items-center justify-center h-full text-gray-500">
+              Loading editor...
+            </div>
+          }>
+            <TextEditor />
+          </Suspense>
+        )}
         {activeTab === 'tree' && <TreeView />}
       </main>
     </div>

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../../App';
 import { useJsonStore } from '../../store/jsonStore';
@@ -23,9 +23,11 @@ describe('App', () => {
     expect(screen.getByRole('tab', { name: /tree/i })).toBeInTheDocument();
   });
 
-  it('shows text editor by default', () => {
+  it('shows text editor by default', async () => {
     render(<App />);
-    expect(screen.getByTestId('text-editor')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId('text-editor')).toBeInTheDocument();
+    });
   });
 
   it('switches to tree view', async () => {

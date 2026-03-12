@@ -7,7 +7,7 @@ import { basicSetup } from 'codemirror';
 import { defaultKeymap } from '@codemirror/commands';
 import { useJsonStore, applyFilters } from '../store/jsonStore';
 
-export function TextEditor() {
+export default function TextEditor() {
   const editorRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const isFilteredRef = useRef(false);

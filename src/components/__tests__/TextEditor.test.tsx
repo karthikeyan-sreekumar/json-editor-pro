@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { TextEditor } from '../TextEditor';
+import TextEditor from '../TextEditor';
 import { useJsonStore } from '../../store/jsonStore';
 
 describe('TextEditor', () => {

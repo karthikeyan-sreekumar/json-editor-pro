@@ -34,4 +34,10 @@ describe('TextEditor', () => {
     render(<TextEditor />);
     expect(screen.getByRole('button', { name: /format/i })).toBeInTheDocument();
   });
+
+  it('shows download button when JSON is valid', () => {
+    useJsonStore.setState({ parsedJson: { a: 1 }, error: null, rawJson: '{"a":1}' });
+    render(<TextEditor />);
+    expect(screen.getByRole('button', { name: /download/i })).toBeInTheDocument();
+  });
 });

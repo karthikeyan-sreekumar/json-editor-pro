@@ -21,6 +21,16 @@ export function TextEditor() {
     return JSON.stringify(filtered, null, 2);
   }, [rawJson, parsedJson, filterSelections, hasActiveFilters]);
 
+  const handleDownload = () => {
+    const blob = new Blob([displayJson], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'data.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   useEffect(() => {
     if (!editorRef.current) return;
 
@@ -103,6 +113,12 @@ export function TextEditor() {
                 className="px-3 py-1 text-sm bg-gray-800 hover:bg-gray-700 text-gray-200 rounded transition-colors"
               >
                 Copy
+              </button>
+              <button
+                onClick={handleDownload}
+                className="px-3 py-1 text-sm bg-gray-800 hover:bg-gray-700 text-gray-200 rounded transition-colors"
+              >
+                Download
               </button>
             </>
           )}

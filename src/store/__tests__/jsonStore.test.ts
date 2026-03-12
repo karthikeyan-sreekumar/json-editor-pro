@@ -209,3 +209,54 @@ describe('extractFilters with empty values', () => {
     expect(state.filters).not.toHaveProperty('items');
   });
 });
+
+describe('updateValue', () => {
+  beforeEach(() => {
+    useJsonStore.setState({
+      rawJson: '',
+      parsedJson: null,
+      error: null,
+      activeTab: 'text',
+      filters: {},
+      filterSelections: {},
+    });
+  });
+
+  it('should update a top-level primitive value', () => {
+    const { setRawJson } = useJsonStore.getState();
+    setRawJson('{"name":"Alice","age":30}');
+    useJsonStore.getState().updateValue(['"name"'], 'Bob');
+    expect(useJsonStore.getState().parsedJson).toEqual({ name: 'Bob', age: 30 });
+  });
+
+  it('should update a nested value', () => {
+    const { setRawJson } = useJsonStore.getState();
+    setRawJson('{"user":{"name":"Alice"}}');
+    useJsonStore.getState().updateValue(['"user"', '"name"'], 'Bob');
+    expect(useJsonStore.getState().parsedJson).toEqual({ user: { name: 'Bob' } });
+  });
+
+  it('should update an array item value', () => {
+    const { setRawJson } = useJsonStore.getState();
+    setRawJson('[{"id":1},{"id":2}]');
+    useJsonStore.getState().updateValue(['1', '"id"'], 99);
+    expect(useJsonStore.getState().parsedJson).toEqual([{ id: 1 }, { id: 99 }]);
+  });
+
+  it('should sync rawJson after update', () => {
+    const { setRawJson } = useJsonStore.getState();
+    setRawJson('{"a":1}');
+    useJsonStore.getState().updateValue(['"a"'], 2);
+    const raw = useJsonStore.getState().rawJson;
+    expect(JSON.parse(raw)).toEqual({ a: 2 });
+  });
+
+  it('should re-extract filters after update', () => {
+    const { setRawJson } = useJsonStore.getState();
+    setRawJson('[{"status":"active"},{"status":"inactive"}]');
+    useJsonStore.getState().updateValue(['0', '"status"'], 'pending');
+    const filters = useJsonStore.getState().filters;
+    expect(filters.status.values).toContain('pending');
+    expect(filters.status.values).not.toContain('active');
+  });
+});

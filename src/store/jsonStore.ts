@@ -20,6 +20,7 @@ interface JsonStore {
   formatJson: () => void;
   setFilterSelection: (field: string, value: string) => void;
   clearFilters: () => void;
+  updateValue: (path: string[], newValue: unknown) => void;
 }
 
 export const EMPTY_FILTER_VALUE = '(__empty__)';
@@ -121,6 +122,24 @@ export function applyFilters(
   });
 }
 
+function setNestedValue(obj: unknown, path: string[], value: unknown): unknown {
+  if (path.length === 0) return value;
+  const [head, ...rest] = path;
+  const key = head.startsWith('"') ? head.slice(1, -1) : Number(head);
+
+  if (Array.isArray(obj)) {
+    const newArr = [...obj];
+    newArr[key as number] = setNestedValue(newArr[key as number], rest, value);
+    return newArr;
+  }
+
+  if (typeof obj === 'object' && obj !== null) {
+    return { ...(obj as Record<string, unknown>), [key as string]: setNestedValue((obj as Record<string, unknown>)[key as string], rest, value) };
+  }
+
+  return obj;
+}
+
 export const useJsonStore = create<JsonStore>((set, get) => ({
   rawJson: '',
   parsedJson: null,
@@ -158,4 +177,13 @@ export const useJsonStore = create<JsonStore>((set, get) => ({
   },
 
   clearFilters: () => set({ filterSelections: {} }),
+
+  updateValue: (path: string[], newValue: unknown) => {
+    const { parsedJson } = get();
+    if (parsedJson === null) return;
+    const updated = setNestedValue(parsedJson, path, newValue);
+    const rawJson = JSON.stringify(updated, null, 2);
+    const filters = extractFilters(updated);
+    set({ parsedJson: updated, rawJson, filters, filterSelections: {} });
+  },
 }));
